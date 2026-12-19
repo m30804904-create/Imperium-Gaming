@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imperium Gaming</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0b0b12;color:#fff}
+header{background:linear-gradient(135deg,#7c3aed,#dc2626);padding:22px 12px;text-align:center}
+header img{width:80px;height:80px;object-fit:cover;border-radius:50%;border:3px solid #fff;background:#fff;display:block;margin:0 auto 8px;cursor:pointer}
+header h1{margin:0;font-size:30px}
+.badge{display:inline-block;background:#facc15;color:#111;padding:6px 14px;border-radius:999px;font-weight:900;font-size:12px;margin-top:12px}
+.wrap{max-width:950px;margin:auto;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.card{background:#1c1c28;border-radius:18px;overflow:hidden;border:1px solid #2e2e42;position:relative}
+.card img{width:100%;height:150px;object-fit:cover}
+.card div{padding:12px}.card b{font-size:16px}
+.gameCard{background:#1c1c28;border-radius:20px;overflow:hidden;border:1px solid #2e2e42;cursor:pointer}
+.gameCard img{width:100%;height:200px;object-fit:cover}
+.gameCard div{padding:14px;text-align:center}.gameCard b{font-size:20px}.gameCard p{color:#a1a1aa;font-size:13px;margin:6px 0}
+.priceBox{background:#111;padding:10px;border-radius:12px;margin:8px 0;font-size:13px;line-height:1.9}
+.priceSaldo,.priceTrans{color:#fff;font-weight:900;font-size:16px}
+.btn{display:block;text-align:center;background:#25D366;color:#fff;padding:12px;border-radius:12px;text-decoration:none;font-weight:900;margin-top:10px}
+.backBtn{background:#2a2a3d;color:#fff;border:0;padding:10px 16px;border-radius:999px;font-weight:700;cursor:pointer;margin:10px 0}
+.paybox{background:#1c1c28;border:1px solid #2e2e42;border-radius:18px;padding:16px;margin:16px 0}
+.paygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pay{background:#2a2a3d;border-radius:14px;padding:14px;text-align:center;border:2px solid transparent}
+.pay b{font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:12px;z-index:100}
+.modal.open{display:flex}
+.box{background:#fff;color:#111;width:100%;max-width:600px;max-height:92vh;overflow:auto;border-radius:18px;padding:0}
+.boxHead{padding:16px 16px 0}.boxBody{padding:0 16px 16px}
+.box input,.box textarea,.box select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+.box button{width:100%;padding:12px;border:0;border-radius:10px;background:#111;color:#fff;font-weight:bold;cursor:pointer;margin-top:6px}
+.row{display:flex;gap:8px}.row button{flex:1}
+.del{background:#fee2e2!important;color:#b91c1c!important}.edit{background:#dbeafe!important;color:#1d4ed8!important}
+.small{font-size:12px;color:#666}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 16px 0;border-bottom:1px solid #eee}
+.tab{white-space:nowrap;padding:10px 14px;border:0;background:#f1f5f9;border-radius:10px 10px 0 0;cursor:pointer;font-weight:700;font-size:13px;color:#111}
+.tab.active{background:#111;color:#fff}
+.tabContent{display:none;padding:14px 0}.tabContent.active{display:block}
+.uploadBox{border:2px dashed #cbd5e1;border-radius:12px;padding:12px;text-align:center;margin:6px 0;background:#f8fafc}
+.uploadBox img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-bottom:8px;display:none}
+.uploadBtn{background:#7c3aed!important}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f8fafc;border-radius:12px;padding:14px;text-align:center}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:#666}
+</style>
+</head>
+<body>
+<header>
+<img id="logoImg" src="https://via.placeholder.com/200x200/7c3aed/fff?text=IG" onclick="tocarLogo()">
+<h1>👑 IMPERIUM GAMING</h1><p>Recargas de Videojuegos</p><div class="badge">⚡ ENTREGA EN 3 MIN • SOLO CON TU ID</div>
+</header>
+<div class="wrap">
+<div id="vistaJuegos">
+<h3>🎮 Elige tu juego</h3>
+<div class="grid" id="listaJuegos"></div>
+<!-- METODOS SOLO NOMBRES, SIN NUMEROS, SIN INFO -->
+<div class="paybox"><h2 style="margin:0">💳 Métodos de Pago</h2><p style="color:#a1a1aa;font-size:13px;margin:6px 0 0">Aceptamos:</p><div class="paygrid" id="payGrid"></div></div>
+</div>
+<div id="vistaOfertas" style="display:none">
+<button class="backBtn" onclick="volverJuegos()">⬅ Volver a Juegos</button>
+<h2 id="tituloJuego"></h2><p id="descJuego" style="color:#a1a1aa;font-size:13px"></p>
+<h3>💎 DIAMANTES</h3><div class="grid" id="listaDiamantes"></div>
+<h3 style="margin-top:20px">🎫 PASES Y MEMBRESÍAS</h3><div class="grid" id="listaPases"></div>
+<div style="background:#1c1c28;border-radius:16px;padding:16px;margin-top:18px;font-size:14px;line-height:1.7"><b>¿Cómo comprar?</b><br>1. Elige tu paquete<br>2. Elige método de pago<br>3. Paga y envía tu ID + captura por WhatsApp</div>
+</div>
+</div>
+
+<div class="modal" id="modalCompra"><div class="box"><div class="boxHead"><h2 id="cNombre"></h2></div><div class="boxBody">
+<div id="cMetodos"></div>
+<div id="cInstruccion" style="background:#f1f5f9;padding:12px;border-radius:12px;font-size:14px;margin:10px 0;display:none"></div>
+<input id="cID" type="number" placeholder="ID del juego">
+<input id="cTelefono" type="tel" placeholder="Tu número (el que usó para pagar)">
+<p class="small">Debes enviar captura del pago por WhatsApp. Sin captura no se hace la recarga.</p>
+<button style="background:#25D366" onclick="irWhatsApp()">📲 Ir a WhatsApp</button>
+<button onclick="cerrarCompra()" style="background:#eee;color:#111">Cancelar</button>
+</div></div></div>
+
+<!-- ADMIN OCULTO - SOLO CON 5 TOQUES AL LOGO -->
+<div class="modal" id="modalAdmin"><div class="box">
+<div class="boxHead"><h2 style="margin:0">Panel Admin</h2></div>
+<div id="loginBox" class="boxBody">
+<input id="pass" type="password" placeholder="Contraseña">
+<button onclick="entrar()">Entrar</button>
+<button onclick="cerrarModal()" style="background:#eee;color:#111">Cerrar</button>
+</div>
+<div id="panelBox" style="display:none">
+<div class="tabs">
+<button class="tab active" onclick="showTab('inicio',this)">🏠 Inicio</button>
+<button class="tab" onclick="showTab('juegos',this)">🎮 Juegos</button>
+<button class="tab" onclick="showTab('productos',this)">📦 Productos</button>
+<button class="tab" onclick="showTab('pagos',this)">💳 Pagos</button>
+<button class="tab" onclick="showTab('config',this)">⚙️ Config</button>
+</div>
+<div class="boxBody">
+<div id="tab-inicio" class="tabContent active">
+<div class="statGrid"><div class="stat"><b id="statJuegos">0</b><span>Juegos</span></div><div class="stat"><b id="statProd">0</b><span>Productos</span></div></div>
+<button onclick="salir()" style="background:#fee2e2;color:#b91c1c;margin-top:12px">Cerrar Sesión</button>
+</div>
+<div id="tab-juegos" class="tabContent">
+<h3>🎮 Juegos / Carpetas</h3>
+<input id="jNombre" placeholder="Nombre del juego">
+<div class="uploadBox"><img id="jPreview"><input type="file" id="jFile" accept="image/*" hidden onchange="subirFoto(this,'jFoto','jPreview')"><button type="button" class="uploadBtn" onclick="document.getElementById('jFile').click()">📷 Subir Foto del Juego</button><input id="jFoto" placeholder="Link foto o sube arriba"></div>
+<input id="jDesc" placeholder="Descripción corta"><input type="hidden" id="jId">
+<button onclick="guardarJuego()">💾 Guardar Juego</button><button onclick="limpiarJuego()" style="background:#eee;color:#111">Limpiar</button><div id="listaJuegosAdmin"></div>
+</div>
+<div id="tab-productos" class="tabContent">
+<h3>📦 Productos</h3><select id="pJuego"></select>
+<input id="pNombre" placeholder="Ej: 110 Diamantes">
+<input id="pPrecioSaldo" type="number" placeholder="Precio Saldo Móvil">
+<input id="pPrecioTrans" type="number" placeholder="Precio MiTransfer">
+<div class="uploadBox"><img id="pPreview"><input type="file" id="pFile" accept="image/*" hidden onchange="subirFoto(this,'pFoto','pPreview')"><button type="button" class="uploadBtn" onclick="document.getElementById('pFile').click()">📷 Subir Foto del Producto</button><input id="pFoto" placeholder="Link foto o sube arriba"></div>
+<select id="pTipo"><option value="diamante">Diamante</option><option value="pase">Pase / Membresía</option></select><input type="hidden" id="pId">
+<button onclick="guardarProducto()">💾 Guardar Producto</button><button onclick="limpiarForm()" style="background:#eee;color:#111">Limpiar</button><div id="listaAdmin"></div>
+</div>
+<div id="tab-pagos" class="tabContent"><h3>💳 Métodos de Pago</h3><div id="listaPagosAdmin"></div><input id="mpNombre" placeholder="Ej: Saldo Móvil"><input id="mpNumero" placeholder="Número"><input id="mpInstr" placeholder="Instrucción corta"><input type="hidden" id="mpId"><button onclick="guardarPago()">💾 Guardar Método</button></div>
+<div id="tab-config" class="tabContent">
+<h3>⚙️ Configuración / Logo</h3>
+<div class="uploadBox"><img id="logoPreview"><input type="file" id="logoFile" accept="image/*" hidden onchange="subirFoto(this,'cfgLogo','logoPreview')"><button type="button" class="uploadBtn" onclick="document.getElementById('logoFile').click()">📷 Subir Logo</button><input id="cfgLogo" placeholder="Link del logo o sube arriba"></div>
+<input id="cfgWhats" placeholder="WhatsApp"><input id="cfgPass" placeholder="Nueva contraseña admin"><button onclick="guardarConfig()">💾 Guardar Configuración</button>
+</div>
+</div>
+</div>
+</div></div>
+
+<script>
+let datos = JSON.parse(localStorage.getItem('imperium_SEGURO') || 'null');
+if(!datos){
+ datos = {
+  whatsapp:"5359730773", pass:"imperium123", logo:"https://via.placeholder.com/200x200/7c3aed/fff?text=IG",
+  pagos:[
+    {id:1,nombre:"📱 Saldo Móvil",numero:"59730773",instr:"Saldo Móvil - 59730773<br>Realiza la recarga por el monto exacto."},
+    {id:2,nombre:"🏦 MiTransfer",numero:"59730773",instr:"MiTransfer - Monedero 59730773<br>Realiza la transferencia por el monto exacto."}
+  ],
+  juegos:[{id:1,nombre:"Free Fire",foto:"https://via.placeholder.com/600x400/dc2626/fff?text=FREE+FIRE",desc:"Diamantes, Pases y Membresías"}],
+  productos:[
+    {id:1,juegoId:1,nombre:"110 Diamantes",precioSaldo:211,precioTrans:1200,tipo:"diamante",foto:"https://via.placeholder.com/400x400/7c3aed/fff?text=110+Diamantes",tag:""},
+    {id:2,juegoId:1,nombre:"341 Diamantes",precioSaldo:635,precioTrans:3600,tipo:"diamante",foto:"https://via.placeholder.com/400x400/dc2626/fff?text=341+Diamantes",tag:"MÁS VENDIDO"},
+    {id:3,juegoId:1,nombre:"572 Diamantes",precioSaldo:1044,precioTrans:5900,tipo:"diamante",foto:"https://via.placeholder.com/400x400/f59e0b/111?text=572+Diamantes",tag:""},
+    {id:4,juegoId:1,nombre:"1166 Diamantes",precioSaldo:1994,precioTrans:11250,tipo:"diamante",foto:"https://via.placeholder.com/400x400/16a34a/fff?text=1166+Diamantes",tag:"OFERTA"},
+    {id:5,juegoId:1,nombre:"2398 Diamantes",precioSaldo:3940,precioTrans:22200,tipo:"diamante",foto:"https://via.placeholder.com/400x400/2563eb/fff?text=2398+Diamantes",tag:""},
+    {id:6,juegoId:1,nombre:"6160 Diamantes",precioSaldo:10030,precioTrans:56500,tipo:"diamante",foto:"https://via.placeholder.com/400x400/a855f7/fff?text=6160+Diamantes",tag:"VIP"},
+    {id:7,juegoId:1,nombre:"Membresía Semanal",precioSaldo:446,precioTrans:2550,tipo:"pase",foto:"https://via.placeholder.com/400x400/ec4899/fff?text=Membresia+Semanal",tag:""},
+    {id:8,juegoId:1,nombre:"Booyah Pass",precioSaldo:701,precioTrans:3950,tipo:"pase",foto:"https://via.placeholder.com/400x400/000/facc15?text=Booyah+Pass",tag:""},
+    {id:9,juegoId:1,nombre:"Membresía Mensual",precioSaldo:1992,precioTrans:11250,tipo:"pase",foto:"https://via.placeholder.com/400x400/111/fff?text=Membresia+Mensual",tag:"MEJOR VALOR"}
+  ]
+ };
+ localStorage.setItem('imperium_SEGURO', JSON.stringify(datos));
+}
+let metodoSel=null, prodSel=null, juegoSel=null, toquesLogo=0, ultimoToque=0;
+function guardar(){ localStorage.setItem('imperium_SEGURO', JSON.stringify(datos)); render(); }
+function showTab(id,btn){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.tabContent').forEach(c=>c.classList.remove('active')); btn.classList.add('active'); document.getElementById('tab-'+id).classList.add('active'); }
+function subirFoto(input, targetInput, previewId){ let file=input.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(e){ document.getElementById(targetInput).value=e.target.result; let prev=document.getElementById(previewId); prev.src=e.target.result; prev.style.display='block'; }; reader.readAsDataURL(file); }
+// ACCESO OCULTO: 5 toques rápidos al logo
+function tocarLogo(){
+  let ahora = Date.now();
+  if(ahora - ultimoToque > 1000) toquesLogo=0;
+  ultimoToque=ahora; toquesLogo++;
+  if(toquesLogo>=5){ toquesLogo=0; document.getElementById('modalAdmin').classList.add('open'); }
+}
+function cardHTML(p){ return `<div class="card"><img src="${p.foto}"><div><b>${p.nombre}</b><div class="priceBox">📱 Saldo Móvil: <span class="priceSaldo">$${p.precioSaldo.toLocaleString()} CUP</span><br>🏦 MiTransfer: <span class="priceTrans">$${p.precioTrans.toLocaleString()} CUP</span></div><a class="btn" href="javascript:abrirCompra(${p.id})">Comprar 💎</a></div></div>`; }
+function render(){
+  document.getElementById('logoImg').src = datos.logo;
+  document.getElementById('cfgWhats').value = datos.whatsapp;
+  document.getElementById('cfgLogo').value = datos.logo;
+  document.getElementById('statJuegos').innerText = datos.juegos.length;
+  document.getElementById('statProd').innerText = datos.productos.length;
+  document.getElementById('listaJuegos').innerHTML = datos.juegos.map(j=>{ let cant=datos.productos.filter(p=>p.juegoId===j.id).length; return `<div class="gameCard" onclick="abrirJuego(${j.id})"><img src="${j.foto}"><div><b>${j.nombre}</b><p>${j.desc}</p><span style="background:#7c3aed;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:900">${cant} ofertas • Ver ➜</span></div></div>`; }).join('');
+  document.getElementById('pJuego').innerHTML = datos.juegos.map(j=>`<option value="${j.id}">${j.nombre}</option>`).join('');
+  // SOLO NOMBRES, SIN NUMEROS, SIN CLICK
+  document.getElementById('payGrid').innerHTML = datos.pagos.map(p=>`<div class="pay"><b>${p.nombre}</b></div>`).join('');
+  document.getElementById('listaJuegosAdmin').innerHTML = datos.juegos.map(j=>`<div style="border:1px solid #eee;padding:10px;border-radius:12px;margin:8px 0;display:flex;gap:10px;align-items:center"><img src="${j.foto}" style="width:60px;height:60px;object-fit:cover;border-radius:10px"><div style="flex:1"><b>${j.nombre}</b></div><div class="row"><button class="edit" onclick="editarJuego(${j.id})">Editar</button><button class="del" onclick="borrarJuego(${j.id})">Eliminar</button></div></div>`).join('');
+  document.getElementById('listaAdmin').innerHTML = datos.productos.map(p=>{ let j=datos.juegos.find(x=>x.id===p.juegoId); return `<div style="border:1px solid #eee;padding:10px;border-radius:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center"><img src="${p.foto}" style="width:60px;height:60px;object-fit:cover;border-radius:10px"><div style="flex:1"><b>${p.nombre}</b><br><small>${j?j.nombre:''} - Saldo $${p.precioSaldo} / MiTransfer $${p.precioTrans}</small></div><div class="row"><button class="edit" onclick="editar(${p.id})">Editar</button><button class="del" onclick="borrar(${p.id})">Eliminar</button></div></div>`; }).join('');
+  document.getElementById('listaPagosAdmin').innerHTML = datos.pagos.map(p=>`<div style="border:1px solid #eee;padding:10px;border-radius:12px;margin-bottom:8px"><b>${p.nombre}</b> - ${p.numero}<div class="row"><button class="edit" onclick="editarPago(${p.id})">Editar</button><button class="del" onclick="borrarPago(${p.id})">Eliminar</button></div></div>`).join('');
+  if(juegoSel) abrirJuego(juegoSel.id);
+}
+function abrirJuego(id){ juegoSel=datos.juegos.find(j=>j.id===id); if(!juegoSel) return; document.getElementById('vistaJuegos').style.display='none'; document.getElementById('vistaOfertas').style.display='block'; document.getElementById('tituloJuego').innerText=juegoSel.nombre; document.getElementById('descJuego').innerText=juegoSel.desc; document.getElementById('cID').placeholder='ID de '+juegoSel.nombre; let prods=datos.productos.filter(p=>p.juegoId===id); document.getElementById('listaDiamantes').innerHTML=prods.filter(p=>p.tipo==='diamante').map(cardHTML).join('')||'<p style="color:#888">Sin ofertas</p>'; document.getElementById('listaPases').innerHTML=prods.filter(p=>p.tipo==='pase').map(cardHTML).join('')||'<p style="color:#888">Sin pases</p>'; window.scrollTo(0,0); }
+function volverJuegos(){ document.getElementById('vistaJuegos').style.display='block'; document.getElementById('vistaOfertas').style.display='none'; juegoSel=null; window.scrollTo(0,0); }
+function abrirCompra(id){ prodSel=datos.productos.find(p=>p.id===id); metodoSel=null; document.getElementById('cNombre').innerText=prodSel.nombre; document.getElementById('cMetodos').innerHTML=datos.pagos.map(p=>{ let precio=p.nombre.toLowerCase().includes('saldo')?prodSel.precioSaldo:prodSel.precioTrans; return `<button style="background:#eee;color:#111" onclick="selMetodo(${p.id})">${p.nombre} - $${precio.toLocaleString()} CUP</button>`}).join(''); document.getElementById('modalCompra').classList.add('open'); }
+function selMetodo(id){ metodoSel=datos.pagos.find(p=>p.id===id); let precio=metodoSel.nombre.toLowerCase().includes('saldo')?prodSel.precioSaldo:prodSel.precioTrans; document.getElementById('cInstruccion').style.display='block'; document.getElementById('cInstruccion').innerHTML=`<b>${metodoSel.nombre} - ${metodoSel.numero}</b><br>${metodoSel.instr}<br><b>Total: $${precio.toLocaleString()} CUP</b>`; document.getElementById('cInstruccion').dataset.precio=precio; }
+function irWhatsApp(){ if(!metodoSel) return alert('Elige método de pago'); let idj=document.getElementById('cID').value; if(!idj) return alert('Pon tu ID'); let tel=document.getElementById('cTelefono').value; if(!tel) return alert('Pon tu número de teléfono'); let precio=document.getElementById('cInstruccion').dataset.precio; let fecha=new Date().toLocaleString('es-CU'); let msg=`Hola Imperium Gaming 👑%0AJuego: ${juegoSel?juegoSel.nombre:''}%0AQuiero: ${prodSel.nombre}%0AMétodo: ${metodoSel.nombre} (${metodoSel.numero})%0ATotal: $${precio} CUP%0AID: ${idj}%0ATeléfono que pagó: ${tel}%0AFecha: ${fecha}%0AYa pagué, envío captura 👇`; window.open(`https://wa.me/${datos.whatsapp}?text=${msg}`,'_blank'); }
+function cerrarCompra(){ document.getElementById('modalCompra').classList.remove('open'); }
+function cerrarModal(){ document.getElementById('modalAdmin').classList.remove('open'); }
+function entrar(){ if(document.getElementById('pass').value===datos.pass){ document.getElementById('loginBox').style.display='none'; document.getElementById('panelBox').style.display='block'; render(); } else alert('Incorrecta'); }
+function salir(){ document.getElementById('loginBox').style.display='block'; document.getElementById('panelBox').style.display='none'; }
+function guardarConfig(){ datos.whatsapp=document.getElementById('cfgWhats').value||datos.whatsapp; datos.logo=document.getElementById('cfgLogo').value||datos.logo; let np=document.getElementById('cfgPass').value; if(np) datos.pass=np; guardar(); alert('Guardado ✅'); }
+function guardarPago(){ let id=document.getElementById('mpId').value; let p={id:id?Number(id):Date.now(),nombre:document.getElementById('mpNombre').value,numero:document.getElementById('mpNumero').value,instr:document.getElementById('mpInstr').value}; if(!p.nombre||!p.numero) return alert('Falta nombre y número'); if(id) datos.pagos=datos.pagos.map(x=>x.id==id?p:x); else datos.pagos.push(p); ['mpId','mpNombre','mpNumero','mpInstr'].forEach(i=>document.getElementById(i).value=''); guardar(); alert('Guardado ✅'); }
+function editarPago(id){ let p=datos.pagos.find(x=>x.id===id); document.getElementById('mpId').value=p.id; document.getElementById('mpNombre').value=p.nombre; document.getElementById('mpNumero').value=p.numero; document.getElementById('mpInstr').value=p.instr; showTab('pagos',document.querySelectorAll('.tab')[3]); }
+function borrarPago(id){ if(confirm('¿Borrar?')){ datos.pagos=datos.pagos.filter(p=>p.id!==id); guardar(); } }
+function guardarJuego(){ let id=document.getElementById('jId').value; let j={id:id?Number(id):Date.now(),nombre:document.getElementById('jNombre').value,foto:document.getElementById('jFoto').value||'https://via.placeholder.com/600x400/7c3aed/fff?text=Juego',desc:document.getElementById('jDesc').value}; if(!j.nombre) return alert('Falta nombre'); if(id) datos.juegos=datos.juegos.map(x=>x.id==id?j:x); else datos.juegos.push(j); limpiarJuego(); guardar(); alert('Guardado ✅'); }
+function editarJuego(id){ let j=datos.juegos.find(x=>x.id===id); document.getElementById('jId').value=j.id; document.getElementById('jNombre').value=j.nombre; document.getElementById('jFoto').value=j.foto; document.getElementById('jDesc').value=j.desc; let prev=document.getElementById('jPreview'); prev.src=j.foto; prev.style.display='block'; }
+function borrarJuego(id){ if(confirm('¿Borrar juego y sus productos?')){ datos.juegos=datos.juegos.filter(j=>j.id!==id); datos.productos=datos.productos.filter(p=>p.juegoId!==id); guardar(); } }
+function limpiarJuego(){ ['jId','jNombre','jFoto','jDesc'].forEach(i=>document.getElementById(i).value=''); document.getElementById('jPreview').style.display='none'; }
+function guardarProducto(){ let id=document.getElementById('pId').value; let prod={id:id?Number(id):Date.now(),juegoId:Number(document.getElementById('pJuego').value),nombre:document.getElementById('pNombre').value,precioSaldo:Number(document.getElementById('pPrecioSaldo').value),precioTrans:Number(document.getElementById('pPrecioTrans').value),foto:document.getElementById('pFoto').value||'https://via.placeholder.com/400x400/7c3aed/fff?text=Free+Fire',tipo:document.getElementById('pTipo').value,tag:''}; if(!prod.nombre||!prod.precioSaldo) return alert('Falta nombre y precio'); if(id) datos.productos=datos.productos.map(p=>p.id==id?{...prod,tag:p.tag}:prod); else datos.productos.unshift(prod); limpiarForm(); guardar(); alert('Guardado ✅'); }
+function editar(id){ let p=datos.productos.find(x=>x.id===id); document.getElementById('pId').value=p.id; document.getElementById('pJuego').value=p.juegoId; document.getElementById('pNombre').value=p.nombre; document.getElementById('pPrecioSaldo').value=p.precioSaldo; document.getElementById('pPrecioTrans').value=p.precioTrans; document.getElementById('pFoto').value=p.foto; document.getElementById('pTipo').value=p.tipo; let prev=document.getElementById('pPreview'); prev.src=p.foto; prev.style.display='block'; showTab('productos',document.querySelectorAll('.tab')[2]); }
+function borrar(id){ if(confirm('¿Borrar?')){ datos.productos=datos.productos.filter(p=>p.id!==id); guardar(); } }
+function limpiarForm(){ ['pId','pNombre','pPrecioSaldo','pPrecioTrans','pFoto'].forEach(i=>document.getElementById(i).value=''); document.getElementById('pPreview').style.display='none'; }
+render();
+</script>
+</body>
+</html>
